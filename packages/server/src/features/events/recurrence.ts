@@ -4,6 +4,7 @@ import { fail } from '../../shared/errors';
 import { zone } from '../../shared/validation';
 import type { Calendar } from '../../model/directory';
 import type { CalendarEvent, EventTime } from '../../model/event';
+import { iCalUidOf } from './event-presentation';
 import { interval, timeValue } from './event-time';
 
 const day = 86400000;
@@ -237,6 +238,7 @@ function instance(
   return {
     ...structuredClone(rest),
     id: occurrenceId(event, start, calendar),
+    iCalUID: iCalUidOf(event),
     start,
     end,
     recurringEventId: event.id,
