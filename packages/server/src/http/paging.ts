@@ -3,19 +3,24 @@ import { secret } from '../shared/secrets';
 import type { Workspace } from '../workspace/workspace';
 
 /**
- * Reads `maxResults`, which Google limits to 1–2500. Defaults to 250.
+ * Reads event `maxResults`, which Google limits to 1–2500. Defaults to 250.
  *
  * @throws {@link ApiError} 400 for a value outside the range.
  */
 export function maxResults(url: URL) {
-  const raw = url.searchParams.get('maxResults') ?? '250';
-  if (!/^\d+$/.test(raw) || +raw < 1 || +raw > 2500)
-    fail('maxResults must be between 1 and 2500.');
+  return pageSize(url, 250, 2500);
+}
+
+function pageSize(url: URL, defaultSize: number, limit: number) {
+  const raw = url.searchParams.get('maxResults');
+  if (raw === null) return defaultSize;
+  if (!/^\d+$/.test(raw) || +raw < 1 || +raw > limit)
+    fail(`maxResults must be between 1 and ${limit}.`);
   return +raw;
 }
 
 /**
- * Pages a list with `maxResults` and `pageToken`, as Google list endpoints do.
+ * Pages `calendarList.list` with 100 entries by default and at most 250.
  *
  * A page token works only with the same query and the same workspace
  * revision, because the rows are recomputed for every page.
@@ -24,7 +29,7 @@ export function maxResults(url: URL) {
  * @throws {@link ApiError} 410 `invalidPageToken` for an unknown or stale token.
  */
 export function paging<T>(workspace: Workspace, url: URL, rows: T[]) {
-  const size = maxResults(url);
+  const size = pageSize(url, 100, 250);
   const keyUrl = new URL(url);
   keyUrl.searchParams.delete('pageToken');
   keyUrl.searchParams.sort();
