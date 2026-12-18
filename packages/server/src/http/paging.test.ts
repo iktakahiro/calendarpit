@@ -29,6 +29,16 @@ describe('maxResults', () => {
 });
 
 describe('paging', () => {
+  test('pages calendar lists in groups of 100 by default', () => {
+    const { workspace } = testWorkspace();
+    const rows = Array.from({ length: 101 }, (_, i) => i);
+    const first = paging(workspace, url(), rows);
+    expect(first.items).toEqual(rows.slice(0, 100));
+    const next = url();
+    next.searchParams.set('pageToken', first.nextPageToken!);
+    expect(paging(workspace, next, rows)).toEqual({ items: [100] });
+  });
+
   test('issues tokens only when more items remain and accepts reordered query parameters', () => {
     const { workspace } = testWorkspace();
     const rows = [1, 2, 3];

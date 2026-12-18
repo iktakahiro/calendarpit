@@ -264,7 +264,8 @@ Calendarpit は次のエンドポイントを提供します。アクセスの�
 
 `calendarList.list` は次のパラメータを受け付けます。
 
-- `maxResults`、`pageToken`
+- `maxResults`: 1–250、デフォルト 100
+- `pageToken`
 - `minAccessRole`: `freeBusyReader`、`reader`、`writer`、`owner`。所有するカレンダーはすべて `owner` ロールなので、有効な値であればどれでも一致します。
 - `showHidden`: デフォルトは `false` です。このとき `list` は `hidden: true` のエントリを返しません。`get` では取得できます。
 - `showDeleted`: 下記を参照してください。

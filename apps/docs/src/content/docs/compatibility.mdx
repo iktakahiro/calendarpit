@@ -264,7 +264,8 @@ Two behaviors follow Google's reference docs and were not checked against live G
 
 `calendarList.list` accepts these parameters:
 
-- `maxResults` and `pageToken`
+- `maxResults`: 1–250, default 100.
+- `pageToken`
 - `minAccessRole`: `freeBusyReader`, `reader`, `writer`, or `owner`. All owned calendars have the `owner` role, so every valid value matches them.
 - `showHidden`: defaults to `false`. Then `list` omits `hidden: true` entries, but `get` still returns them.
 - `showDeleted`: see below.

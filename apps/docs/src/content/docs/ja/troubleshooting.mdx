@@ -476,9 +476,9 @@ CLI で起動に失敗すると、`stderr` に `Calendarpit: <message>` を出�
 
 ### `maxResults` が範囲外
 
-- **エラー**: `400`: `maxResults must be between 1 and 2500.`
-- **原因**: `maxResults` が `0`、負の値、または `2500` より大きい値です。
-- **対処**: `maxResults` を `1` から `2500` の範囲にします。
+- **エラー**: `400`: `maxResults must be between 1 and 250.` または `maxResults must be between 1 and 2500.`
+- **原因**: `maxResults` がメソッドの範囲内の正の整数ではありません。
+- **対処**: `calendarList.list` では 1–250、予定の取得では 1–2500 を指定します。
 
 ### Python SDK が Google から discovery ドキュメントを取得する
 

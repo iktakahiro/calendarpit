@@ -7,6 +7,14 @@ const calendarListScope =
 const calendarListReadScope = `${calendarListScope}.readonly`;
 
 describe('calendarList', () => {
+  test('limits maxResults to 250 without restricting event pages', async () => {
+    const s = await apiClient();
+    await s.api(`${list}?maxResults=250`);
+    const result = await s.api(`${list}?maxResults=251`, 'GET', undefined, 400);
+    expect(result.error.errors[0].reason).toBe('invalidParameter');
+    await s.api('/calendar/v3/calendars/primary/events?maxResults=251');
+  });
+
   test('get matches list, including primary, and hides other users', async () => {
     const s = await apiClient();
     const listed = await s.api(list);
