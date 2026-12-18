@@ -1,6 +1,21 @@
 import { calendar } from '@googleapis/calendar';
 import { OAuth2Client } from 'google-auth-library';
 
+async function allItems<T>(
+  list: (
+    pageToken?: string,
+  ) => Promise<{ data: { items?: T[]; nextPageToken?: string | null } }>,
+) {
+  const items: T[] = [];
+  let pageToken: string | undefined;
+  do {
+    const { data } = await list(pageToken);
+    items.push(...(data.items ?? []));
+    pageToken = data.nextPageToken ?? undefined;
+  } while (pageToken);
+  return items;
+}
+
 export type SampleConfig = {
   provider: string;
   origin: string;
@@ -156,26 +171,29 @@ export function createSample(config: SampleConfig) {
           )
             return json({ error: 'Cross-origin requests are forbidden.' }, 403);
           if (url.pathname === '/api/state' && request.method === 'GET') {
+            const calendarId = selected;
             let calendars: unknown = [];
             let events: unknown = [];
             let busy: unknown = null;
             if (auth.credentials.access_token) {
               try {
-                calendars = (await sdk.calendarList.list()).data.items ?? [];
-                events =
-                  (
-                    await sdk.events.list({
-                      calendarId: selected,
-                      orderBy: 'startTime',
-                      singleEvents: true,
-                    })
-                  ).data.items ?? [];
+                calendars = await allItems((pageToken) =>
+                  sdk.calendarList.list({ pageToken }),
+                );
+                events = await allItems((pageToken) =>
+                  sdk.events.list({
+                    calendarId,
+                    pageToken,
+                    orderBy: 'startTime',
+                    singleEvents: true,
+                  }),
+                );
                 busy = (
                   await sdk.freebusy.query({
                     requestBody: {
                       timeMin: '2026-10-19T00:00:00Z',
                       timeMax: '2026-10-20T00:00:00Z',
-                      items: [{ id: selected }],
+                      items: [{ id: calendarId }],
                     },
                   })
                 ).data;
@@ -191,7 +209,7 @@ export function createSample(config: SampleConfig) {
               events,
               busy,
               notifications,
-              selected,
+              selected: calendarId,
               lastEventId,
               lastResult,
               connected: !!auth.credentials.access_token,

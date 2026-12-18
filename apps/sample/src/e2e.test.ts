@@ -22,11 +22,22 @@ test('Google SDK: approve → select → watch → CRUD/busy → stop → revoke
       ],
     },
   });
+  let smallPages = false;
   const server = Bun.serve({
     hostname: '127.0.0.1',
     port: 0,
-    fetch: async (r) =>
-      (await app.handle(r)) ?? new Response('UI', { status: 200 }),
+    async fetch(r) {
+      const url = new URL(r.url);
+      if (
+        smallPages &&
+        r.method === 'GET' &&
+        /\/(calendarList|events)$/.test(url.pathname)
+      ) {
+        url.searchParams.set('maxResults', '1');
+        r = new Request(url, { headers: r.headers });
+      }
+      return (await app.handle(r)) ?? new Response('UI', { status: 200 });
+    },
   });
   sample = createSample({
     provider: server.url.origin,
@@ -84,7 +95,11 @@ test('Google SDK: approve → select → watch → CRUD/busy → stop → revoke
       expect(sample.notifications.at(-1)!['x-goog-resource-state']).toBe(
         'exists',
       );
+      smallPages = true;
       const current = await state();
+      smallPages = false;
+      expect(current.calendars).toHaveLength(2);
+      expect(current.events).toHaveLength(2);
       expect(
         current.events.some(
           (e: { id: string }) => e.id === created.lastEventId,
