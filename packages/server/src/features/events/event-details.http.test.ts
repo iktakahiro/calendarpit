@@ -3,6 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { findEvent } from './event-operations';
+import { defaultFixture } from '../fixtures/fixture';
 import { snapshot } from '../status/snapshot-operations';
 import { apiClient } from '../../testing/server-harness';
 
@@ -15,6 +16,41 @@ const timed = {
 };
 
 describe('event details', () => {
+  test.each([undefined, 'external@example.test'])(
+    'generated occurrences are listed under their fixture series UID %p',
+    async (iCalUID) => {
+      const s = await apiClient({
+        fixture: {
+          ...defaultFixture,
+          events: [
+            {
+              ...timed,
+              calendarId: 'alex-work',
+              iCalUID,
+              recurrence: ['RRULE:FREQ=DAILY;COUNT=2'],
+            },
+          ],
+        },
+      });
+      const master = await s.api(`${path}/appointment`);
+      expect(master.iCalUID).toBe(iCalUID ?? 'appointment@calendarpit.local');
+      const query = new URLSearchParams({
+        singleEvents: 'true',
+        iCalUID: master.iCalUID,
+      });
+      const { items } = await s.api(`${path}?${query}`);
+      expect(items).toMatchObject(
+        ['appointment_20261019T010000Z', 'appointment_20261020T010000Z'].map(
+          (id) => ({ id, iCalUID: master.iCalUID }),
+        ),
+      );
+      expect(await s.api(`${path}/${items[0].id}`)).toHaveProperty(
+        'iCalUID',
+        master.iCalUID,
+      );
+    },
+  );
+
   test('guest permissions preserve explicit booleans across reads and PATCH, and reset on PUT', async () => {
     const s = await apiClient();
     const defaults = {
