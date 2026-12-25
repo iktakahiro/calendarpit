@@ -11,6 +11,19 @@ const timed = {
 };
 
 describe('makeEvent', () => {
+  test.each([
+    ['status', 'cancelled'],
+    ['transparency', 'transparent'],
+    ['visibility', 'private'],
+  ])('requires a string for %s', (field, value) => {
+    const c = parseFixture(defaultFixture, 0).calendars[0]!;
+    const e = makeEvent({ ...timed, [field]: value }, c, 0);
+    expect(e).toHaveProperty(field, value);
+    expect(() => makeEvent({ ...timed, [field]: [value] }, c, 0)).toThrow(
+      `Invalid ${field}.`,
+    );
+  });
+
   test('rejects ambiguous local times and honors explicit event time zones', () => {
     const c = parseFixture(defaultFixture, 0).calendars[0]!;
     expect(() =>

@@ -103,14 +103,18 @@ export function makeEvent(
   const end = eventTime(data.end);
   if (!!start.date !== !!end.date)
     fail('Start and end must use the same time representation.');
+  const { transparency, status, visibility } = data;
   if (
-    data.transparency !== undefined &&
-    !['opaque', 'transparent'].includes(String(data.transparency))
+    transparency !== undefined &&
+    transparency !== 'opaque' &&
+    transparency !== 'transparent'
   )
     fail('Invalid transparency.');
   if (
-    data.status !== undefined &&
-    !['confirmed', 'tentative', 'cancelled'].includes(String(data.status))
+    status !== undefined &&
+    status !== 'confirmed' &&
+    status !== 'tentative' &&
+    status !== 'cancelled'
   )
     fail('Invalid status.');
   let extendedProperties: CalendarEvent['extendedProperties'];
@@ -138,9 +142,8 @@ export function makeEvent(
           : fail('Invalid summary.'),
     start,
     end,
-    transparency:
-      (data.transparency as CalendarEvent['transparency']) ?? 'opaque',
-    status: (data.status as CalendarEvent['status']) ?? 'confirmed',
+    transparency: transparency ?? 'opaque',
+    status: status ?? 'confirmed',
     created: previous?.created ?? new Date(now).toISOString(),
     updated: new Date(now).toISOString(),
     etag: `"${crypto.randomUUID()}"`,
@@ -151,14 +154,15 @@ export function makeEvent(
       if (typeof data[key] !== 'string') fail(`Invalid ${key}.`);
       event[key] = data[key];
     }
-  if (data.visibility != null) {
+  if (visibility != null) {
     if (
-      !['default', 'public', 'private', 'confidential'].includes(
-        String(data.visibility),
-      )
+      visibility !== 'default' &&
+      visibility !== 'public' &&
+      visibility !== 'private' &&
+      visibility !== 'confidential'
     )
       fail('Invalid visibility.');
-    event.visibility = data.visibility as CalendarEvent['visibility'];
+    event.visibility = visibility;
   }
   if (data.colorId != null) {
     if (!/^(?:[1-9]|10|11)$/.test(String(data.colorId)))
