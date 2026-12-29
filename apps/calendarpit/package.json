@@ -33,7 +33,7 @@
     "@calendarpit/typescript-config": "workspace:*",
     "@playwright/test": "1.66.1",
     "@tailwindcss/vite": "4.3.5",
-    "@types/bun": "1.5.0",
+    "@types/bun": "1.4.5",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.4.0",
