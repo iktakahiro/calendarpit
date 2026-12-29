@@ -128,8 +128,10 @@ function Content() {
       {...layoutOptions(page.slug)}
       tree={groupSections(source.getPageTree(page.locale))}
     >
-      <DocsPage toc={toc} id='main-content'>
-        <DocsTitle>{page.title}</DocsTitle>
+      <DocsPage toc={toc}>
+        <DocsTitle id='main-content' tabIndex={-1}>
+          {page.title}
+        </DocsTitle>
         <DocsDescription className='page-description'>
           {page.description}
         </DocsDescription>

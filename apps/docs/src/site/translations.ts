@@ -4,7 +4,6 @@ import { i18n } from './i18n';
 /** Japanese labels for the Fumadocs controls used by this site. */
 export const japaneseLabels = {
   'Choose a language(language switcher)': '言語を選択',
-  'Choose a language(language switcher)(aria-label)': '言語を選択',
   'On this page(table of contents)': '目次',
   'Table of Contents(inline table of contents)': '目次',
   'No Headings(table of contents)': '見出しはありません',
@@ -14,7 +13,7 @@ export const japaneseLabels = {
   'Light(theme switcher)(aria-label)': 'ライト',
   'Dark(theme switcher)(aria-label)': 'ダーク',
   'System(theme switcher)(aria-label)': 'システム',
-  'Toggle Menu(mobile menu)(aria-label)': 'メニューを切り替え',
+  'Toggle Menu(home layout header)(aria-label)': 'メニューを切り替え',
   'Open Sidebar(sidebar)(aria-label)': 'サイドバーを開く',
   'Close Sidebar(sidebar)(aria-label)': 'サイドバーを閉じる',
   'Close Sidebar(aria-label)': 'サイドバーを閉じる',
