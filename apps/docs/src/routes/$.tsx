@@ -16,6 +16,7 @@ import { markdownFile, sitePath } from '../site/paths';
 import { i18n, localeFromPath } from '../site/i18n';
 import { LandingHero } from '../site/landing-hero';
 import { SiteFooter } from '../site/site-footer';
+import { SkipLink } from '../site/skip-link';
 import { LandingMotionRoot } from '../site/motion/landing-motion';
 
 /** Social preview image and Open Graph locale for each documentation language. */
@@ -113,22 +114,25 @@ function Content() {
   const japanese = page.locale === 'ja';
   if (page.hero)
     return (
-      <HomeLayout {...homeLayoutOptions(page.slug)}>
-        <LandingMotionRoot>
-          <LandingHero page={page} />
-          <DocsBody className='landing-body'>
-            <MDX components={mdxComponents} />
-          </DocsBody>
-          <SiteFooter japanese={japanese} />
-        </LandingMotionRoot>
-      </HomeLayout>
+      <>
+        <SkipLink />
+        <HomeLayout {...homeLayoutOptions(page.slug)}>
+          <LandingMotionRoot>
+            <LandingHero page={page} />
+            <DocsBody className='landing-body'>
+              <MDX components={mdxComponents} />
+            </DocsBody>
+            <SiteFooter japanese={japanese} />
+          </LandingMotionRoot>
+        </HomeLayout>
+      </>
     );
   return (
     <DocsLayout
       {...layoutOptions(page.slug)}
       tree={groupSections(source.getPageTree(page.locale))}
     >
-      <DocsPage toc={toc} id='main-content'>
+      <DocsPage toc={toc}>
         <DocsTitle>{page.title}</DocsTitle>
         <DocsDescription className='page-description'>
           {page.description}
