@@ -18,6 +18,7 @@ for await (const file of new Bun.Glob('**/*.html').scan(`${root}/dist`)) {
   const html = await Bun.file(`${root}/dist/${file}`).text();
   const ids = new Set<string>();
   const links: string[] = [];
+  const skipLinks: { href: string; label: string }[] = [];
   let language = '';
   let title = '';
   let headings = 0;
@@ -36,6 +37,15 @@ for await (const file of new Bun.Glob('**/*.html').scan(`${root}/dist`)) {
     .on('a[href]', {
       element(element) {
         links.push(element.getAttribute('href') ?? '');
+      },
+    })
+    .on('a[href="#main-content"], a[href="#nd-page"]', {
+      element(element) {
+        skipLinks.push({ href: element.getAttribute('href') ?? '', label: '' });
+      },
+      text(chunk) {
+        const link = skipLinks.at(-1);
+        if (link) link.label += chunk.text;
       },
     })
     .on('html', {
@@ -86,6 +96,15 @@ for await (const file of new Bun.Glob('**/*.html').scan(`${root}/dist`)) {
   documents.set(pathname, { ids, links, alternates });
   if (language !== localeFromPath(file))
     errors.push(`${file}: incorrect html lang (${language})`);
+  if (skipLinks.length !== 1)
+    errors.push(`${file}: expected one skip link, got ${skipLinks.length}`);
+  const skipLabel = language === 'ja' ? '本文へスキップ' : 'skip to content';
+  for (const link of skipLinks) {
+    if (link.label.trim().toLowerCase() !== skipLabel)
+      errors.push(`${file}: incorrect skip-link label (${link.label})`);
+    if (!ids.has(link.href.slice(1)))
+      errors.push(`${file}: missing skip-link target (${link.href})`);
+  }
   if (!title || headings !== 1)
     errors.push(
       `${file}: missing title or expected one rendered h1, got ${headings}`,
@@ -205,5 +224,5 @@ if (errors.length)
     `Static documentation validation failed:\n${errors.join('\n')}`,
   );
 console.log(
-  `Validated ${documents.size} static pages, ${texts.length} agent-readable texts, localized metadata, links, anchors, assets, and bilingual code examples.`,
+  `Validated ${documents.size} static pages, ${texts.length} agent-readable texts, localized metadata and skip links, links, anchors, assets, and bilingual code examples.`,
 );

@@ -47,16 +47,12 @@ function Root() {
     select: (state) => state.location.pathname,
   });
   const locale = localeFromPath(pathname);
-  const japanese = locale === 'ja';
   return (
     <html lang={locale} suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
       <body>
-        <a href='#main-content' className='skip-link'>
-          {japanese ? '本文へスキップ' : 'Skip to content'}
-        </a>
         <RootProvider
           components={{ Link: SiteLink }}
           search={{ enabled: false }}

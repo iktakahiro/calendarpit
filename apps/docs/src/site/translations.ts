@@ -3,6 +3,7 @@ import { i18n } from './i18n';
 
 /** Japanese labels for the Fumadocs controls used by this site. */
 export const japaneseLabels = {
+  'Skip to Content(skip link)': '本文へスキップ',
   'Choose a language(language switcher)': '言語を選択',
   'On this page(table of contents)': '目次',
   'Table of Contents(inline table of contents)': '目次',
