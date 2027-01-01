@@ -476,9 +476,9 @@ CLI startup failures print `Calendarpit: <message>` to `stderr` and exit with co
 
 ### `maxResults` out of range
 
-- **Error**: `400`: `maxResults must be between 1 and 2500.`
-- **Cause**: `maxResults` is `0`, negative, or greater than `2500`.
-- **Fix**: Set `maxResults` between `1` and `2500`.
+- **Error**: `400`: `maxResults must be between 1 and 250.` or `maxResults must be between 1 and 2500.`
+- **Cause**: `maxResults` is not a positive integer within the method's range.
+- **Fix**: Use 1–250 for `calendarList.list` and 1–2500 for event queries.
 
 ### Python SDK fetches discovery documents from Google
 
